@@ -1,4 +1,5 @@
 const EXPIRE_MS = 60 * 60 * 1000;
+const MAX_AHEAD_MS = 999 * 60 * 1000;
 const STORAGE_KEY = {
   timers: "taptimer.timers",
   theme: "taptimer.theme",
@@ -140,12 +141,28 @@ function nextTarget(minute, now) {
   return target.getTime();
 }
 
-function minuteOf(timer) {
-  return new Date(timer.target).getMinutes();
+function minFutureTarget(nowMs) {
+  const target = new Date(nowMs);
+  target.setMilliseconds(0);
+  target.setSeconds(0);
+  if (target.getTime() <= nowMs) target.setMinutes(target.getMinutes() + 1);
+  return target.getTime();
 }
 
-function minuteTaken(minute, exceptId) {
-  return state.timers.some((timer) => timer.id !== exceptId && minuteOf(timer) === minute);
+function clampTarget(target, nowMs) {
+  const min = minFutureTarget(nowMs);
+  const max = nowMs + MAX_AHEAD_MS;
+  if (target < min) return min;
+  if (target <= max) return target;
+  const snapped = new Date(max);
+  snapped.setMilliseconds(0);
+  snapped.setSeconds(0);
+  if (snapped.getTime() > max) snapped.setMinutes(snapped.getMinutes() - 1);
+  return Math.max(min, snapped.getTime());
+}
+
+function minuteOf(timer) {
+  return new Date(timer.target).getMinutes();
 }
 
 function createId() {
@@ -199,10 +216,14 @@ function stagePoint(event) {
   return { x, y, radius: rect.width / 2, dist: Math.hypot(x, y) };
 }
 
-function minuteFromPoint(point) {
+function clockAngle(point) {
   let angle = Math.atan2(point.x, -point.y);
   if (angle < 0) angle += Math.PI * 2;
-  return ((Math.round((angle / (Math.PI * 2)) * 60) % 60) + 60) % 60;
+  return angle;
+}
+
+function minuteFromPoint(point) {
+  return ((Math.round((clockAngle(point) / (Math.PI * 2)) * 60) % 60) + 60) % 60;
 }
 
 function inDialRing(point) {
@@ -211,11 +232,12 @@ function inDialRing(point) {
   return ratio >= 0.68 && ratio <= 1.18;
 }
 
-function markPosition(minute) {
-  const angle = (minute / 60) * Math.PI * 2 - Math.PI / 2;
+function markPosition(minute, slot) {
+  const angle = (minute / 60) * Math.PI * 2 - Math.PI / 2 + (slot - 1) * 0.09;
+  const orbit = 44 - slot * 4;
   return {
-    left: 50 + Math.cos(angle) * 44,
-    top: 50 + Math.sin(angle) * 44,
+    left: 50 + Math.cos(angle) * orbit,
+    top: 50 + Math.sin(angle) * orbit,
   };
 }
 
@@ -254,7 +276,7 @@ function renderMarks(now) {
       markLayer.appendChild(element);
     }
     element.dataset.slot = String(timer.slot);
-    const position = markPosition(minuteOf(timer));
+    const position = markPosition(minuteOf(timer), timer.slot);
     element.style.left = `${position.left}%`;
     element.style.top = `${position.top}%`;
     const remain = circleMinutes(timer.target - now);
@@ -278,7 +300,9 @@ function renderList(now) {
     const mark = document.createElement("span");
     mark.className = "mini-mark";
     mark.dataset.slot = String(timer.slot);
-    mark.textContent = String(circleMinutes(diff));
+    const label = String(circleMinutes(diff));
+    mark.textContent = label;
+    mark.classList.toggle("is-wide", label.length >= 3);
     const remain = document.createElement("span");
     remain.className = "remain";
     remain.textContent = formatRemain(diff);
@@ -295,7 +319,8 @@ function renderTimers(now) {
 function addTimer(minute) {
   const now = Date.now();
   purge(now);
-  if (minuteTaken(minute)) return;
+  const target = nextTarget(minute, new Date(now));
+  if (state.timers.some((timer) => timer.target === target)) return;
   if (state.timers.length >= 3) {
     showToast("設定できるタイマーは3つまでです");
     renderTimers(now);
@@ -305,19 +330,22 @@ function addTimer(minute) {
   state.timers.push({
     id: createId(),
     slot,
-    target: nextTarget(minute, new Date(now)),
+    target,
   });
   saveTimers();
   renderTimers(now);
 }
 
-function moveTimer(id, minute) {
+function moveTimerTo(id, target) {
   const timer = state.timers.find((item) => item.id === id);
-  if (!timer || minuteTaken(minute, id)) return;
-  const target = nextTarget(minute, new Date());
-  if (target === timer.target) return;
+  if (!timer || timer.target === target) return;
   timer.target = target;
   renderTimers(Date.now());
+}
+
+function dragTarget(gesture) {
+  const shift = Math.round((gesture.turned / (Math.PI * 2)) * 60);
+  return clampTarget(gesture.originTarget + shift * 60 * 1000, Date.now());
 }
 
 function removeTimer(id) {
@@ -348,6 +376,8 @@ function bindMark(element) {
     if (gesture || event.button !== 0) return;
     event.stopPropagation();
     event.preventDefault();
+    const timer = state.timers.find((item) => item.id === element.dataset.id);
+    if (!timer) return;
     gesture = {
       type: "mark",
       id: element.dataset.id,
@@ -355,6 +385,9 @@ function bindMark(element) {
       x: event.clientX,
       y: event.clientY,
       moved: false,
+      originTarget: timer.target,
+      lastAngle: clockAngle(stagePoint(event)),
+      turned: 0,
     };
     try {
       element.setPointerCapture(event.pointerId);
@@ -400,7 +433,16 @@ function bindDial() {
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) gesture.moved = true;
     if (gesture.type !== "mark" || !gesture.moved) return;
-    moveTimer(gesture.id, minuteFromPoint(stagePoint(event)));
+    const point = stagePoint(event);
+    if (point.dist >= point.radius * 0.18) {
+      const angle = clockAngle(point);
+      let delta = angle - gesture.lastAngle;
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      if (delta < -Math.PI) delta += Math.PI * 2;
+      gesture.lastAngle = angle;
+      gesture.turned += delta;
+    }
+    moveTimerTo(gesture.id, dragTarget(gesture));
   });
 
   document.addEventListener("pointerup", (event) => {
