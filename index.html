@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-theme-mode="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="業務用タイマー TapTimer">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" id="theme-color-meta" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="TapTimer">
+  <title>TapTimer</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/icon.png">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem("taptimer.theme") || "system";
+        if (mode !== "light" && mode !== "dark" && mode !== "system") mode = "system";
+        var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var resolved = mode === "system" ? (dark ? "dark" : "light") : mode;
+        var root = document.documentElement;
+        root.dataset.theme = resolved;
+        root.dataset.themeMode = mode;
+        var theme = document.getElementById("theme-color-meta");
+        if (theme) theme.setAttribute("content", resolved === "dark" ? "#000000" : "#ffffff");
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <main id="main-screen" class="screen-main">
+      <header class="topbar">
+        <h1>TapTimer</h1>
+        <button type="button" class="icon-btn" id="open-settings" aria-label="設定を開く">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+            <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3.2v2.3M12 18.5v2.3M3.2 12h2.3M18.5 12h2.3M5.7 5.7l1.6 1.6M16.7 16.7l1.6 1.6M18.3 5.7l-1.6 1.6M7.3 16.7l-1.6 1.6"></path>
+          </svg>
+        </button>
+      </header>
+
+      <div class="clock-pane">
+        <div class="clock-stage" id="clock-stage">
+          <svg class="clock" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="clock-face" cx="100" cy="100" r="96"></circle>
+            <circle class="clock-rim" cx="100" cy="100" r="96"></circle>
+            <g id="clock-ticks"></g>
+            <g id="clock-nums"></g>
+            <g id="hand-hour" class="hand hand-hour">
+              <line x1="100" y1="104" x2="100" y2="54"></line>
+            </g>
+            <g id="hand-minute" class="hand hand-minute">
+              <line x1="100" y1="108" x2="100" y2="36"></line>
+            </g>
+            <g id="hand-second" class="hand hand-second">
+              <line x1="100" y1="118" x2="100" y2="30"></line>
+            </g>
+            <circle class="clock-pin" cx="100" cy="100" r="3.2"></circle>
+          </svg>
+          <div class="mark-layer" id="mark-layer"></div>
+        </div>
+      </div>
+
+      <div class="readout">
+        <p id="date-line" class="date">----年（--）--月--日（-）</p>
+        <p id="digital-time" class="digital">--:--:--</p>
+        <ul id="timer-list" class="timer-list" aria-label="設定中のタイマー"></ul>
+      </div>
+    </main>
+  </div>
+
+  <section id="settings-screen" class="settings" aria-hidden="true" inert>
+    <header class="settings-bar">
+      <button type="button" class="text-btn" id="close-settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        戻る
+      </button>
+      <h2>設定</h2>
+      <span class="settings-bar-spacer" aria-hidden="true"></span>
+    </header>
+
+    <div class="settings-body">
+      <section class="help" aria-labelledby="help-title">
+        <h3 id="help-title">使い方</h3>
+        <p>タイマーを設定したい時刻（最大59分後）を、時計の分表示のあたりをタップしてください。</p>
+        <p>タイマーが設定され、あと何分かが表示されます。</p>
+        <p>設定されたタイマーのマークをドラッグしてスライドさせると、タイマー時刻を調整できます。</p>
+        <p>設定されたタイマーのマークをタップすると、そのタイマーは削除されます</p>
+        <p>タイマーは3つまで設定できます。</p>
+        <p>設定した時間を60分経過すると、そのタイマーは自動削除されます。</p>
+      </section>
+
+      <section class="setting-block" aria-labelledby="theme-label">
+        <h3 id="theme-label">外観</h3>
+        <div class="segment theme-segment" role="radiogroup" aria-labelledby="theme-label">
+          <button type="button" role="radio" data-theme-option="system" aria-checked="true">システムにあわせる</button>
+          <button type="button" role="radio" data-theme-option="light" aria-checked="false" tabindex="-1">ライト</button>
+          <button type="button" role="radio" data-theme-option="dark" aria-checked="false" tabindex="-1">ダーク</button>
+        </div>
+      </section>
+
+      <section class="setting-block" aria-labelledby="wake-label">
+        <h3 id="wake-label">ディスプレイのスリープ防止</h3>
+        <div class="segment wake-segment" role="radiogroup" aria-labelledby="wake-label">
+          <button type="button" role="radio" data-wake-option="on" aria-checked="false" tabindex="-1">オン</button>
+          <button type="button" role="radio" data-wake-option="off" aria-checked="true">オフ</button>
+        </div>
+        <p id="wake-note" class="note" hidden></p>
+      </section>
+
+      <div class="credit-block">
+        <p class="credit">作成：村上 謙</p>
+        <p class="credit-link"><a href="https://lit.link/iraneeya" target="_blank" rel="noopener noreferrer">https://lit.link/iraneeya</a></p>
+      </div>
+    </div>
+  </section>
+
+  <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+  <noscript><p class="noscript">時刻とタイマーの表示には JavaScript が必要です。</p></noscript>
+  <script src="js/app.js"></script>
+</body>
+</html>
