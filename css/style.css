@@ -13,9 +13,9 @@
   --toast-bg: #ffffff;
   --toast-text: #000000;
   --mark-ring: #000000;
-  --slot-0: #ff6fae;
-  --slot-1: #5ecfff;
-  --slot-2: #ffb15e;
+  --slot-0: #36C6DC;
+  --slot-1: #FF5099;
+  --slot-2: #DFD200;
 }
 
 html[data-theme="light"] {
