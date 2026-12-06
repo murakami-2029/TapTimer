@@ -316,6 +316,7 @@ a:focus-visible {
   flex-direction: column;
   justify-content: flex-end;
   gap: calc(6px * 1.5);
+  transform: translateX(100px);
 }
 
 .timer-row {
@@ -590,6 +591,7 @@ a:focus-visible {
     min-height: 0;
     margin: 8px 0 0;
     justify-content: flex-start;
+    transform: none;
   }
 
   .timer-row {
