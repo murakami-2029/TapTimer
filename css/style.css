@@ -337,8 +337,12 @@ a:focus-visible {
   letter-spacing: -0.04em;
 }
 
+.mini-mark.is-wide {
+  font-size: 9px;
+}
+
 .remain {
-  min-width: 6.2ch;
+  min-width: 7.2ch;
   font-size: clamp(1.15rem, 5vw, 1.6rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
