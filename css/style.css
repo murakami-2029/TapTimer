@@ -87,10 +87,10 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   padding:
-    env(safe-area-inset-top)
-    env(safe-area-inset-right)
+    calc(env(safe-area-inset-top, 0px) + 18px)
+    env(safe-area-inset-right, 0px)
     0
-    env(safe-area-inset-left);
+    env(safe-area-inset-left, 0px);
 }
 
 .screen-main {
@@ -111,7 +111,8 @@ a:focus-visible {
   align-items: center;
   justify-content: flex-end;
   min-height: 48px;
-  padding: 4px 8px 0;
+  padding: 6px 10px 0;
+  background: var(--bg);
 }
 
 .settings-bar h2,
@@ -132,6 +133,13 @@ a:focus-visible {
   display: grid;
   place-items: center;
   border-radius: 12px;
+}
+
+.help-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
 }
 
 .icon-btn:active,
@@ -377,6 +385,15 @@ a:focus-visible {
   margin: 0.7rem 16px 0;
   font-size: 1.2rem;
   text-align: center;
+}
+
+.app-version {
+  margin: 0.15rem 16px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
 .text-btn {
