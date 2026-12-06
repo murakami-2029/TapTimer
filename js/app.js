@@ -5,7 +5,7 @@ const STORAGE_KEY = {
   theme: "taptimer.theme",
   wake: "taptimer.wake",
 };
-const SLOT_NAME = ["ピンク", "スカイブルー", "ライトオレンジ"];
+const SLOT_NAME = ["シアン", "ピンク", "イエロー"];
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 const SVG_NS = "http://www.w3.org/2000/svg";
 
