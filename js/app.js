@@ -234,7 +234,7 @@ function inDialRing(point) {
 
 function markPosition(minute, slot) {
   const angle = (minute / 60) * Math.PI * 2 - Math.PI / 2 + (slot - 1) * 0.09;
-  const orbit = 44 - slot * 4;
+  const orbit = 44;
   return {
     left: 50 + Math.cos(angle) * orbit,
     top: 50 + Math.sin(angle) * orbit,
