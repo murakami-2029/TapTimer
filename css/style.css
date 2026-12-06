@@ -261,15 +261,15 @@ a:focus-visible {
 
 .mark {
   position: absolute;
-  width: 40px;
-  height: 40px;
+  width: calc(40px * 1.3);
+  height: calc(40px * 1.3);
   padding: 0;
-  border: 2px solid var(--mark-ring);
+  border: calc(2px * 1.3) solid var(--mark-ring);
   border-radius: 50%;
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  font-size: 14px;
+  font-size: calc(14px * 1.3);
   letter-spacing: -0.04em;
   pointer-events: auto;
   touch-action: none;
@@ -280,7 +280,7 @@ a:focus-visible {
 }
 
 .mark.is-wide {
-  font-size: 11px;
+  font-size: calc(11px * 1.3);
 }
 
 .mark.is-dragging {
@@ -308,42 +308,42 @@ a:focus-visible {
   order: 5;
   flex: none;
   width: min(320px, calc(100% - 32px));
-  min-height: 108px;
+  min-height: calc(108px * 1.5);
   margin: 0 auto calc(8px + env(safe-area-inset-bottom));
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 6px;
+  gap: calc(6px * 1.5);
 }
 
 .timer-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  min-height: 32px;
+  gap: calc(12px * 1.5);
+  min-height: calc(32px * 1.5);
 }
 
 .mini-mark {
-  width: 32px;
-  height: 32px;
+  width: calc(32px * 1.5);
+  height: calc(32px * 1.5);
   border-radius: 50%;
   display: grid;
   place-items: center;
   flex: none;
-  font-size: 12px;
+  font-size: calc(12px * 1.5);
   letter-spacing: -0.04em;
 }
 
 .mini-mark.is-wide {
-  font-size: 9px;
+  font-size: calc(9px * 1.5);
 }
 
 .remain {
   min-width: 7.2ch;
-  font-size: clamp(1.15rem, 5vw, 1.6rem);
+  font-size: clamp(1.725rem, 7.5vw, 2.4rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
