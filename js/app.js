@@ -125,10 +125,11 @@ function circleMinutes(diffMs) {
 }
 
 function formatRemain(diffMs) {
-  const sign = diffMs < 0 ? "-" : "";
+  if (diffMs > 0) return `${Math.ceil(diffMs / 60000)}:00`;
   const totalSeconds = Math.floor(Math.abs(diffMs) / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
+  const sign = diffMs < 0 ? "-" : "";
   return `${sign}${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
