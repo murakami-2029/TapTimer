@@ -225,15 +225,33 @@ function minuteFromPoint(point) {
   return ((Math.round((clockAngle(point) / (Math.PI * 2)) * 60) % 60) + 60) % 60;
 }
 
+const CLOCK_VIEW = 200;
+const TICK_INNER = 74;
+const TICK_OUTER = 90;
+const RIM = 96;
+const MARK_RADIUS_PX = 26;
+const MARK_GAP_PX = 8;
+
+function clockScale() {
+  const value = Number.parseFloat(getComputedStyle(stage).getPropertyValue("--clock-scale"));
+  return Number.isFinite(value) && value > 0 ? value : 0.64;
+}
+
 function inDialRing(point) {
   if (!point.radius) return false;
   const ratio = point.dist / point.radius;
-  return ratio >= 0.68 && ratio <= 1.18;
+  const scale = clockScale();
+  const inner = (TICK_INNER / CLOCK_VIEW) * scale * 2 - 0.04;
+  const outer = (RIM / CLOCK_VIEW) * scale * 2 + 0.1;
+  return ratio >= inner && ratio <= outer;
 }
 
 function markPosition(minute) {
   const angle = (minute / 60) * Math.PI * 2 - Math.PI / 2;
-  const orbit = 44;
+  const stageSize = stage.getBoundingClientRect().width || 1;
+  const tickOuter = stageSize * (TICK_OUTER / CLOCK_VIEW) * clockScale();
+  const center = tickOuter + MARK_GAP_PX + MARK_RADIUS_PX;
+  const orbit = (center / stageSize) * 100;
   return {
     left: 50 + Math.cos(angle) * orbit,
     top: 50 + Math.sin(angle) * orbit,
