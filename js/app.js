@@ -118,18 +118,16 @@ function formatTime(date) {
 }
 
 function circleMinutes(diffMs) {
-  if (diffMs > 0) return Math.ceil(diffMs / 60000);
-  if (diffMs === 0) return 0;
+  if (diffMs >= 0) return Math.floor(diffMs / 60000);
   const overdue = Math.floor(-diffMs / 60000);
   return overdue === 0 ? 0 : -overdue;
 }
 
 function formatRemain(diffMs) {
-  if (diffMs > 0) return `${Math.ceil(diffMs / 60000)}:00`;
+  const sign = diffMs < 0 ? "-" : "";
   const totalSeconds = Math.floor(Math.abs(diffMs) / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  const sign = diffMs < 0 ? "-" : "";
   return `${sign}${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
