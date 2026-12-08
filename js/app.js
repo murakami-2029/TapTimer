@@ -231,8 +231,8 @@ function inDialRing(point) {
   return ratio >= 0.68 && ratio <= 1.18;
 }
 
-function markPosition(minute, slot) {
-  const angle = (minute / 60) * Math.PI * 2 - Math.PI / 2 + (slot - 1) * 0.09;
+function markPosition(minute) {
+  const angle = (minute / 60) * Math.PI * 2 - Math.PI / 2;
   const orbit = 44;
   return {
     left: 50 + Math.cos(angle) * orbit,
@@ -275,7 +275,7 @@ function renderMarks(now) {
       markLayer.appendChild(element);
     }
     element.dataset.slot = String(timer.slot);
-    const position = markPosition(minuteOf(timer), timer.slot);
+    const position = markPosition(minuteOf(timer));
     element.style.left = `${position.left}%`;
     element.style.top = `${position.top}%`;
     const remain = circleMinutes(timer.target - now);
