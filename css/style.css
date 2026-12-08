@@ -178,6 +178,7 @@ a:focus-visible {
 }
 
 .clock-stage {
+  --clock-scale: 0.64;
   position: relative;
   width: min(92cqw, 92cqh, 560px);
   aspect-ratio: 1;
@@ -188,9 +189,13 @@ a:focus-visible {
 }
 
 .clock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
   display: block;
-  width: 100%;
+  width: calc(var(--clock-scale) * 100%);
   height: auto;
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
