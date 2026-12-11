@@ -492,12 +492,12 @@ function bindDial() {
 }
 
 function paintHands(date) {
-  const seconds = date.getSeconds() + (reduceMotion ? 0 : date.getMilliseconds() / 1000);
-  const minutes = date.getMinutes() + seconds / 60;
+  const preciseSeconds = date.getSeconds() + (reduceMotion ? 0 : date.getMilliseconds() / 1000);
+  const minutes = date.getMinutes() + preciseSeconds / 60;
   const hours = (date.getHours() % 12) + minutes / 60;
   hourHand.setAttribute("transform", `rotate(${hours * 30} 100 100)`);
   minuteHand.setAttribute("transform", `rotate(${minutes * 6} 100 100)`);
-  secondHand.setAttribute("transform", `rotate(${seconds * 6} 100 100)`);
+  secondHand.setAttribute("transform", `rotate(${date.getSeconds() * 6} 100 100)`);
 }
 
 function paintReadout(date) {
